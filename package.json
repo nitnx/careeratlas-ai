@@ -1,0 +1,19 @@
+{
+  "name": "careeratlas-ai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CareerAtlas AI — Personalized Career Path Discovery, Skill-Gap Analysis & Learning Roadmap Engine",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}
