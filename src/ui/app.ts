@@ -5,6 +5,7 @@ import {
   exportRoadmapMarkdown,
   generateLearningRoadmap,
 } from '../core/engine'
+import { fetchGithubSkillSummary } from '../core/github'
 import type { GitHubSkillSummary, SkillDomain, SkillVector } from '../core/types'
 
 const DOMAINS: SkillDomain[] = [
@@ -134,8 +135,18 @@ export function mountCareerAtlasApp(root: HTMLElement): void {
     state.githubUsername = clean
     render()
     try {
-      const resp = await fetch(`/api/github-profile?username=${encodeURIComponent(clean)}`)
-      const data = (await resp.json()) as GitHubSkillSummary & { live?: boolean }
+      let data: (GitHubSkillSummary & { live?: boolean }) | null = null
+      try {
+        const resp = await fetch(`/api/github-profile?username=${encodeURIComponent(clean)}`)
+        if (resp.ok && (resp.headers.get('content-type') ?? '').includes('application/json')) {
+          data = (await resp.json()) as GitHubSkillSummary & { live?: boolean }
+        }
+      } catch {
+        // fallback cleanly to direct GitHub REST API on static hosting
+      }
+      if (!data?.inferredSkills) {
+        data = await fetchGithubSkillSummary(clean)
+      }
       if (data.inferredSkills) {
         state.githubSummary = data
         state.skills = { ...data.inferredSkills }
@@ -146,7 +157,7 @@ export function mountCareerAtlasApp(root: HTMLElement): void {
         )
       }
     } catch {
-      showToast('Network error contacting /api/github-profile')
+      showToast('Error loading GitHub telemetry')
     } finally {
       state.githubLoading = false
       render()
